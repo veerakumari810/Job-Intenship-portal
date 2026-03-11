@@ -6,6 +6,8 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const app = express();
+// Serve static files from uploads directory
+app.use('/uploads', express.static('uploads'));
 
 // Middleware
 app.use(cors());

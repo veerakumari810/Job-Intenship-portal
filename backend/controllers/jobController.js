@@ -129,48 +129,100 @@ const deleteJob = async (req, res) => {
     }
 };
 
-// ============= APPLY FOR JOB =============
+// ============= APPLY FOR JOB WITH RESUME =============
 const applyJob = async (req, res) => {
     try {
         console.log('?? Apply request received for job:', req.params.id);
         console.log('User ID:', req.user.id);
         
-        const job = await Job.findById(req.params.id);
-        
-        if (!job) {
-            return res.status(404).json({ message: 'Job not found' });
-        }
+        const upload = require('../middleware/upload');
 
-        const alreadyApplied = job.applicants.find(
-            applicant => applicant.user && applicant.user.toString() === req.user.id
-        );
-
-        if (alreadyApplied) {
-            return res.status(400).json({ message: 'Already applied for this job' });
-        }
-
-        await Job.updateOne(
-            { _id: req.params.id },
-            { 
-                $push: { 
-                    applicants: { 
-                        user: req.user.id, 
-                        status: 'pending', 
-                        appliedAt: new Date() 
-                    } 
-                } 
+        // Use multer for file upload
+        upload.single('resume')(req, res, async function(err) {
+            if (err) {
+                console.error('Upload error:', err);
+                return res.status(400).json({ 
+                    success: false,
+                    message: 'Resume upload failed', 
+                    error: err.message 
+                });
             }
-        );
-        
-        console.log('? Application saved successfully');
 
-        res.status(200).json({
-            success: true,
-            message: 'Application submitted successfully'
+            // Check if resume was uploaded
+            if (!req.file) {
+                return res.status(400).json({ 
+                    success: false,
+                    message: 'Please upload your resume (PDF format)' 
+                });
+            }
+
+            try {
+                const job = await Job.findById(req.params.id);
+                
+                if (!job) {
+                    return res.status(404).json({ 
+                        success: false,
+                        message: 'Job not found' 
+                    });
+                }
+
+                // Check if already applied
+                const alreadyApplied = job.applicants.find(
+                    applicant => applicant.user && applicant.user.toString() === req.user.id
+                );
+
+                if (alreadyApplied) {
+                    return res.status(400).json({ 
+                        success: false,
+                        message: 'Already applied for this job' 
+                    });
+                }
+
+                // Create resume URL
+                const baseUrl = `${req.protocol}://${req.get('host')}`;
+                const resumeUrl = `${baseUrl}/uploads/resumes/${req.file.filename}`;
+
+                // Add application with resume
+                await Job.updateOne(
+                    { _id: req.params.id },
+                    { 
+                        $push: { 
+                            applicants: { 
+                                user: req.user.id,
+                                resume: resumeUrl,
+                                resumeName: req.file.originalname,
+                                status: 'pending',
+                                appliedAt: new Date() 
+                            } 
+                        } 
+                    }
+                );
+                
+                console.log('? Application saved successfully with resume');
+                console.log('Resume saved at:', resumeUrl);
+
+                res.status(200).json({
+                    success: true,
+                    message: 'Application submitted successfully with resume',
+                    resumeUrl: resumeUrl
+                });
+
+            } catch (dbError) {
+                console.error('Database error:', dbError);
+                res.status(500).json({ 
+                    success: false,
+                    message: 'Database error', 
+                    error: dbError.message 
+                });
+            }
         });
     } catch (error) {
         console.error('?? Apply job error:', error);
-        res.status(500).json({ message: 'Server error', error: error.message });
+        res.status(500).json({ 
+            success: false,
+            message: 'Server error', 
+            error: error.message 
+        });
     }
 };
 
@@ -197,7 +249,8 @@ const getUserApplications = async (req, res) => {
                 type: job.type,
                 status: userApplication.status,
                 appliedAt: userApplication.appliedAt,
-                jobDetails: job
+                resume: userApplication.resume,
+                resumeName: userApplication.resumeName
             };
         });
 

@@ -44,7 +44,16 @@ const jobSchema = new mongoose.Schema({
     applicants: [{
         user: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'User'
+            ref: 'User',
+            required: true
+        },
+        resume: {
+            type: String,
+            required: true
+        },
+        resumeName: {
+            type: String,
+            required: true
         },
         status: {
             type: String,

@@ -1,8 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { BriefcaseIcon, UserGroupIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 
 const Home = () => {
+    const { isAuthenticated } = useAuth();
+
+    const handleTrackClick = () => {
+        if (isAuthenticated) {
+            window.location.href = '/my-applications';
+        } else {
+            alert('Please login to track your applications');
+            window.location.href = '/login';
+        }
+    };
+
     return (
         <div className="bg-white">
             {/* Hero Section */}
@@ -45,32 +57,44 @@ const Home = () => {
 
                     <div className="mt-10">
                         <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
-                            <div className="relative">
-                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            {/* Latest Jobs - Clickable */}
+                            <Link to="/jobs" className="relative group cursor-pointer">
+                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white group-hover:bg-indigo-600 transition-colors">
                                     <BriefcaseIcon className="h-6 w-6" aria-hidden="true" />
                                 </div>
-                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900">Latest Jobs</p>
-                                <p className="mt-2 ml-16 text-base text-gray-500">
+                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900 group-hover:text-indigo-600 transition-colors">
+                                    Latest Jobs
+                                </p>
+                                <p className="mt-2 ml-16 text-base text-gray-500 group-hover:text-gray-700 transition-colors">
                                     Browse through hundreds of job listings from top companies.
                                 </p>
-                            </div>
+                            </Link>
 
-                            <div className="relative">
-                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            {/* Easy Apply - Clickable */}
+                            <Link to="/jobs" className="relative group cursor-pointer">
+                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white group-hover:bg-indigo-600 transition-colors">
                                     <UserGroupIcon className="h-6 w-6" aria-hidden="true" />
                                 </div>
-                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900">Easy Apply</p>
-                                <p className="mt-2 ml-16 text-base text-gray-500">
+                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900 group-hover:text-indigo-600 transition-colors">
+                                    Easy Apply
+                                </p>
+                                <p className="mt-2 ml-16 text-base text-gray-500 group-hover:text-gray-700 transition-colors">
                                     Apply to multiple jobs with just one click.
                                 </p>
-                            </div>
+                            </Link>
 
-                            <div className="relative">
-                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            {/* Track Applications - Clickable */}
+                            <div 
+                                onClick={handleTrackClick}
+                                className="relative group cursor-pointer"
+                            >
+                                <div className="absolute flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white group-hover:bg-indigo-600 transition-colors">
                                     <ChartBarIcon className="h-6 w-6" aria-hidden="true" />
                                 </div>
-                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900">Track Applications</p>
-                                <p className="mt-2 ml-16 text-base text-gray-500">
+                                <p className="ml-16 text-lg leading-6 font-medium text-gray-900 group-hover:text-indigo-600 transition-colors">
+                                    Track Applications
+                                </p>
+                                <p className="mt-2 ml-16 text-base text-gray-500 group-hover:text-gray-700 transition-colors">
                                     Keep track of all your job applications in one place.
                                 </p>
                             </div>
